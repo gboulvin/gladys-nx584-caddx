@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
 ### Added
 
 - First version of the NX584 (Caddx) integration, created from the Gladys JavaScript template.
@@ -21,4 +23,5 @@ the notes of the version's GitHub Release.
 
 - Removed the demo devices, the weather example and its tests from the template; the SDK is at its latest version (0.16.1).
 
-[Unreleased]: https://github.com/gboulvin/gladys-nx584-caddx/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-nx584-caddx/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-nx584-caddx/releases/tag/v1.1.0
