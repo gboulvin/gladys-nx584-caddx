@@ -1,6 +1,10 @@
 # NX584 (Caddx)
 
-NX584 (Caddx)-Integration für Gladys Assistant.
+GE/Caddx-Alarmzentralen in Gladys überwachen und scharf schalten, über einen NX584-Server im Heimnetz.
+
+## Voraussetzungen
+
+Eine GE/Caddx-Zentrale (NX-4, NX-6, NX-8, NX-8E...) mit serieller Schnittstelle (NX-584 oder die eingebaute), angeschlossen an einen Rechner, auf dem der [pynx584](https://github.com/kk7ds/pynx584)-Server läuft (`nx584_server`, standardmäßig Port 5007). Der NX584-Server hat keine Authentifizierung: Betreiben Sie ihn nur im Heimnetz und machen Sie ihn nie aus dem Internet erreichbar.
 
 ## Installation
 
@@ -10,12 +14,29 @@ NX584 (Caddx)-Integration für Gladys Assistant.
 
 ## Konfiguration
 
-Öffnen Sie den Reiter **Konfiguration** der Integration und füllen Sie die angeforderten Felder aus. Jedes Feld wird direkt auf dem Bildschirm erklärt. Speichern Sie: Die Integration verbindet sich und zeigt ihren Status an.
+- **Serveradresse** und **Port**: Wo der NX584-Server antwortet.
+- **Master-PIN** (optional): Nur zum Unscharfschalten nötig. Sie wird als Geheimnis gespeichert und nie protokolliert.
+- **Aktualisierungsintervall**: Sekunden zwischen zwei Abfragen der Zentrale (standardmäßig 10). Es bestimmt, wie schnell Auslöser feuern.
 
-## Verwendung
+Nutzen Sie die Schaltfläche **Verbindung testen** und danach den Tab **Erkennung**: Jede Partition und jede Zone der Zentrale wird als Gerät angeboten.
 
-Die von der Integration gefundenen Geräte erscheinen in Gladys. Sie können sie zu Ihren Dashboards hinzufügen und in Ihren Szenen verwenden.
+## Geräte
+
+- **Zone**: Ein Öffnungssensor, 1 solange die Zone offen ist (Tür, Fenster, Bewegung...). Zonen werden über ihre Nummer an der Zentrale identifiziert.
+- **Alarm-Partition**: Ein Schalter **Scharf** (an = abwesend scharf, aus = mit dem Master-PIN unscharf) und ein schreibgeschützter Sensor **Sirene**.
+
+## Szenen und Dashboards
+
+Auslöser: **Zone geöffnet**, **Sirene ausgelöst**, **Alarm scharf oder unscharf** (ein Ereignis pro Änderung, keines für das, was beim Start schon offen ist).
+
+Aktionen: **Alarm scharf schalten** (abwesend oder anwesend), **Alarm unscharf schalten** (Master-PIN nötig), **Zentrale jetzt abfragen**.
+
+Widget **Alarmstatus**: Alarmzustand, offene und überbrückte Zonen sowie Schnellzugriffe zum Scharfschalten. Es gibt bewusst keine Schaltfläche zum Unscharfschalten im Dashboard.
+
+## Grenzen
+
+Die Befehle zum Scharf- und Unscharfschalten gelten für die ganze Zentrale, unabhängig von der Partition. Zonen-Überbrückung und Panikknöpfe werden noch nicht unterstützt.
 
 ## Hilfe
 
-Eine Frage oder ein Problem? Fragen Sie im [Forum der Gladys-Community](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/gboulvin/gladys-nx584-caddx/issues).
+Eine Frage oder ein Problem? Fragen Sie im [Gladys-Community-Forum](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/gboulvin/gladys-nx584-caddx/issues).

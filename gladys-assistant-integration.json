@@ -3,177 +3,437 @@
   "type": "device",
   "name": "NX584 (Caddx)",
   "description": {
-    "en": "Centrales GE/Caddx",
-    "fr": "Intégration NX584 (Caddx) pour Gladys Assistant.",
-    "de": "NX584 (Caddx)-Integration für Gladys Assistant.",
-    "es": "Integración de NX584 (Caddx) para Gladys Assistant."
+    "en": "Monitor and arm GE/Caddx alarm panels through an NX584 server",
+    "fr": "Surveillez et armez les centrales GE/Caddx via un serveur NX584",
+    "de": "GE/Caddx-Alarmzentralen über einen NX584-Server überwachen und scharf schalten",
+    "es": "Supervisa y arma centrales de alarma GE/Caddx mediante un servidor NX584"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-nx584-caddx:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-nx584-caddx/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The integration talks to an NX584 server (pynx584) connected to the panel, on your home network. Enter its address.",
+        "fr": "L'intégration dialogue avec un serveur NX584 (pynx584) relié à la centrale, sur votre réseau local. Saisissez son adresse.",
+        "de": "Die Integration spricht mit einem NX584-Server (pynx584), der mit der Zentrale verbunden ist, in Ihrem Heimnetz. Geben Sie seine Adresse ein.",
+        "es": "La integración habla con un servidor NX584 (pynx584) conectado a la central, en su red local. Introduzca su dirección."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.home-assistant.io/integrations/nx584/",
+          "label": {
+            "en": "Home Assistant documentation",
+            "fr": "Documentation Home Assistant",
+            "de": "Home-Assistant-Dokumentation",
+            "es": "Documentación de Home Assistant"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Server address",
+        "fr": "Adresse du serveur",
+        "de": "Serveradresse",
+        "es": "Dirección del servidor"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "IP address or name of the NX584 server.",
+        "fr": "Adresse IP ou nom du serveur NX584.",
+        "de": "IP-Adresse oder Name des NX584-Servers.",
+        "es": "Dirección IP o nombre del servidor NX584."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
+      "key": "port",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Port",
+        "fr": "Port",
+        "de": "Port",
+        "es": "Puerto"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "TCP port of the NX584 server (5007 by default).",
+        "fr": "Port TCP du serveur NX584 (5007 par défaut).",
+        "de": "TCP-Port des NX584-Servers (standardmäßig 5007).",
+        "es": "Puerto TCP del servidor NX584 (5007 por defecto)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 5007,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "master_pin",
+      "type": "secret",
+      "label": {
+        "en": "Master PIN",
+        "fr": "Code maître",
+        "de": "Master-PIN",
+        "es": "Código maestro"
+      },
+      "description": {
+        "en": "Only needed to disarm the panel. Arming works without it.",
+        "fr": "Nécessaire uniquement pour désarmer. Armer fonctionne sans.",
+        "de": "Nur zum Unscharfschalten nötig. Scharfschalten geht ohne.",
+        "es": "Solo para desarmar. Armar funciona sin él."
+      },
+      "required": false
+    },
+    {
+      "key": "poll_interval",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle d'actualisation (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
+      "description": {
+        "en": "Seconds between two reads of the panel; it also sets how fast scene triggers fire.",
+        "fr": "Secondes entre deux lectures de la centrale ; règle aussi la réactivité des déclencheurs.",
+        "de": "Sekunden zwischen zwei Abfragen; bestimmt auch, wie schnell Auslöser feuern.",
+        "es": "Segundos entre dos lecturas; define también la rapidez de los disparadores."
+      },
+      "required": false,
+      "default": 10,
+      "min": 2,
+      "max": 300
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 20
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "zone_opened",
+      "label": {
+        "en": "Zone opened",
+        "fr": "Zone ouverte",
+        "de": "Zone geöffnet",
+        "es": "Zona abierta"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A zone (door, window, motion...) went from closed to open.",
+        "fr": "Une zone (porte, fenêtre, mouvement...) est passée de fermée à ouverte.",
+        "de": "Eine Zone (Tür, Fenster, Bewegung...) wurde von geschlossen auf offen gesetzt.",
+        "es": "Una zona (puerta, ventana, movimiento...) pasó de cerrada a abierta."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "zone_name",
+          "type": "string",
+          "label": {
+            "en": "Zone name",
+            "fr": "Nom de la zone",
+            "de": "Zonenname",
+            "es": "Nombre de la zona"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "zone_number",
+          "type": "number",
+          "label": {
+            "en": "Zone number",
+            "fr": "Numéro de la zone",
+            "de": "Zonennummer",
+            "es": "Número de la zona"
+          }
+        }
+      ]
+    },
+    {
+      "key": "siren_triggered",
+      "label": {
+        "en": "Siren triggered",
+        "fr": "Sirène déclenchée",
+        "de": "Sirene ausgelöst",
+        "es": "Sirena activada"
+      },
+      "description": {
+        "en": "The siren of the panel started sounding.",
+        "fr": "La sirène de la centrale a commencé à sonner.",
+        "de": "Die Sirene der Zentrale hat zu heulen begonnen.",
+        "es": "La sirena de la central empezó a sonar."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Partition",
+            "fr": "Partition",
+            "de": "Partition",
+            "es": "Partición"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "partition",
+          "type": "number",
+          "label": {
+            "en": "Partition number",
+            "fr": "Numéro de la partition",
+            "de": "Partitionsnummer",
+            "es": "Número de la partición"
+          }
+        }
+      ]
+    },
+    {
+      "key": "arming_changed",
+      "label": {
+        "en": "Alarm armed or disarmed",
+        "fr": "Alarme armée ou désarmée",
+        "de": "Alarm scharf oder unscharf",
+        "es": "Alarma armada o desarmada"
+      },
+      "description": {
+        "en": "The alarm was armed or disarmed.",
+        "fr": "L'alarme a été armée ou désarmée.",
+        "de": "Die Alarmanlage wurde scharf oder unscharf geschaltet.",
+        "es": "La alarma fue armada o desarmada."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Partition",
+            "fr": "Partition",
+            "de": "Partition",
+            "es": "Partición"
+          }
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "armed",
+              "label": {
+                "en": "Armed",
+                "fr": "Armée",
+                "de": "Scharf",
+                "es": "Armada"
+              }
+            },
+            {
+              "value": "disarmed",
+              "label": {
+                "en": "Disarmed",
+                "fr": "Désarmée",
+                "de": "Unscharf",
+                "es": "Desarmada"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "arm_panel",
+      "label": {
+        "en": "Arm the alarm",
+        "fr": "Armer l'alarme",
+        "de": "Alarm scharf schalten",
+        "es": "Armar la alarma"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Arm the panel, away (with exit delay) or stay.",
+        "fr": "Arme la centrale, en absence (avec temporisation) ou en présence.",
+        "de": "Schaltet die Zentrale scharf, abwesend (mit Verzögerung) oder anwesend.",
+        "es": "Arma la central, ausente (con retardo) o en casa."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
+          "key": "mode",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "required": true,
+          "default": "away",
+          "options": [
+            {
+              "value": "away",
+              "label": {
+                "en": "Away",
+                "fr": "Absent",
+                "de": "Abwesend",
+                "es": "Ausente"
+              }
+            },
+            {
+              "value": "stay",
+              "label": {
+                "en": "Stay",
+                "fr": "Présent",
+                "de": "Anwesend",
+                "es": "En casa"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "disarm_panel",
+      "label": {
+        "en": "Disarm the alarm",
+        "fr": "Désarmer l'alarme",
+        "de": "Alarm unscharf schalten",
+        "es": "Desarmar la alarma"
+      },
+      "description": {
+        "en": "Disarm the panel with the master PIN of the configuration.",
+        "fr": "Désarme la centrale avec le code maître de la configuration.",
+        "de": "Schaltet die Zentrale mit dem Master-PIN der Konfiguration unscharf.",
+        "es": "Desarma la central con el código maestro de la configuración."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_panel",
+      "label": {
+        "en": "Read the panel now",
+        "fr": "Lire la centrale maintenant",
+        "de": "Zentrale jetzt abfragen",
+        "es": "Leer la central ahora"
+      },
+      "description": {
+        "en": "Read the zones and partitions immediately.",
+        "fr": "Lit les zones et les partitions immédiatement.",
+        "de": "Liest Zonen und Partitionen sofort.",
+        "es": "Lee las zonas y particiones de inmediato."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "open_zones",
+          "type": "number",
+          "label": {
+            "en": "Open zones",
+            "fr": "Zones ouvertes",
+            "de": "Offene Zonen",
+            "es": "Zonas abiertas"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "panel_status",
+      "label": {
+        "en": "Alarm status",
+        "fr": "État de l'alarme",
+        "de": "Alarmstatus",
+        "es": "Estado de la alarma"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Alarm state, open zones, and arm shortcuts.",
+        "fr": "État de l'alarme, zones ouvertes et raccourcis d'armement.",
+        "de": "Alarmzustand, offene Zonen und Schnellzugriffe zum Scharfschalten.",
+        "es": "Estado de la alarma, zonas abiertas y accesos para armar."
+      },
+      "icon": "shield",
+      "action_timeout_seconds": 20
     }
   ]
 }
